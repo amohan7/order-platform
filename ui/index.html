@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Platform UI</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --success-border: #86efac;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --error-border: #fca5a5;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 0.925rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: #ffffff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 4px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .badge.success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .badge.error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-border);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.825rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Order Processing Portal</h1>
+    <p class="subtitle">Submit an order to System A (<code>http://localhost:8001</code>) to route to both Inventory (<code>8002</code>) and Reporting (<code>8003</code>).</p>
+
+    <form id="order-form">
+      <div class="field">
+        <label for="customer_id">Customer ID</label>
+        <input
+          id="customer_id"
+          name="customer_id"
+          type="text"
+          value="CUST-101"
+          minlength="2"
+          maxlength="64"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="sku">SKU</label>
+        <input
+          id="sku"
+          name="sku"
+          type="text"
+          value="SKU-WIDGET-01"
+          minlength="2"
+          maxlength="64"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="quantity">Quantity</label>
+        <input
+          id="quantity"
+          name="quantity"
+          type="number"
+          min="1"
+          max="10000"
+          value="2"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="notes">Notes (Optional)</label>
+        <textarea
+          id="notes"
+          name="notes"
+          maxlength="250"
+          placeholder="Optional order notes..."
+        ></textarea>
+      </div>
+
+      <button id="submit-btn" type="submit">Submit Order</button>
+    </form>
+
+    <section id="result-section" class="result" aria-live="polite" hidden>
+      <div id="status-badge" class="badge"></div>
+      <pre id="response-output"></pre>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("order-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultSection = document.getElementById("result-section");
+    const statusBadge = document.getElementById("status-badge");
+    const responseOutput = document.getElementById("response-output");
+
+    function showResult(isSuccess, badgeText, payload) {
+      resultSection.hidden = false;
+      statusBadge.className = isSuccess ? "badge success" : "badge error";
+      statusBadge.textContent = badgeText;
+      responseOutput.textContent =
+        typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      const notesValue = document.getElementById("notes").value.trim();
+      const requestBody = {
+        customer_id: document.getElementById("customer_id").value.trim(),
+        sku: document.getElementById("sku").value.trim(),
+        quantity: Number(document.getElementById("quantity").value),
+        notes: notesValue.length > 0 ? notesValue : null,
+      };
+
+      try {
+        const response = await fetch("http://localhost:8001/api/v1/orders", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestBody),
+        });
+
+        const rawText = await response.text();
+        let parsedBody;
+        try {
+          parsedBody = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          parsedBody = rawText;
+        }
+
+        if (response.ok) {
+          const routedTo =
+            parsedBody && Array.isArray(parsedBody.routed_to)
+              ? parsedBody.routed_to.join(" & ")
+              : "inventory & reporting";
+          showResult(
+            true,
+            `HTTP ${response.status} — Routed to ${routedTo}`,
+            parsedBody
+          );
+        } else {
+          showResult(
+            false,
+            `HTTP ${response.status} — Request Failed`,
+            parsedBody
+          );
+        }
+      } catch (error) {
+        showResult(
+          false,
+          "Network Error — Could not reach Order Processing Service",
+          {
+            error: error instanceof Error ? error.message : String(error),
+            endpoint: "http://localhost:8001/api/v1/orders",
+          }
+        );
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Order";
+      }
+    });
+  </script>
+</body>
+</html>
